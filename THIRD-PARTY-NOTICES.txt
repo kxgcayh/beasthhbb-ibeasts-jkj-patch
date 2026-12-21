@@ -7,7 +7,7 @@ Sources: each mod's Nexus description via the Nexus API, and the "Permissions an
 
 BeastHHBB, including iBeasts - Interesting Npcs replacer
 - Author: Mharlek1. Page: BeastHHBB (https://www.nexusmods.com/skyrimspecialedition/mods/38480). iBeasts is an optional file on this page; its standalone page (50355) is removed.
-- Used by this patch: appearance fields from BeastHHBB.esp (13 NPCs) and IBeasts - 3dNpcs.esp (27 NPCs). Both are masters. No assets.
+- Used by this patch: appearance fields from BeastHHBB.esp (13 NPCs) and IBeasts - 3dNpcs.esp (27 NPCs). BeastHHBB.esp is a master; IBeasts - 3dNpcs.esp is a master of the optional Interesting NPCs add-on only. BeastHHBB - Ai Overhaul Patch.esp (same page) is a master of the optional BeastHHBB AI Overhaul add-on. No assets.
 - Permissions: modification allowed with credit; upload elsewhere not allowed; some assets belong to other authors. Author notes: "You are free to upload patches using this esp and modifying it for the patches, but not the assets, thus still requiring this mod." Credit and a link required.
 - Consequence: allowed with credit and a link, as long as no BeastHHBB / iBeasts assets (FaceGen included) are shipped. That is why the patch is plugin only and relies on the file priority above.
 
@@ -19,7 +19,7 @@ Project ja-Kha'jay - Khajiit NPC Diversity Overhaul and Interesting NPCs Khajiit
 
 Interesting NPCs SE (3DNPC)
 - Author: Kris Takahashi (SE port by KaptainCnucklz and co). Page: Interesting NPCs SE (https://www.nexusmods.com/skyrimspecialedition/mods/29194).
-- Used by this patch: 3DNPC.esp as a master. No assets. Permissions: upload, modification and asset use allowed with credit.
+- Used by the optional Interesting NPCs add-on: 3DNPC.esp as a master. No assets. Permissions: upload, modification and asset use allowed with credit.
 
 Unofficial Skyrim Special Edition Patch (USSEP)
 - Author: Unofficial Patch Project Team. Page: USSEP (https://www.nexusmods.com/skyrimspecialedition/mods/266).

@@ -3,8 +3,8 @@
 
 For NPCs that Project ja-Kha'jay (JKJ) and a beast mod (iBeasts, BeastHHBB) both edit, each patch record is the JKJ
 record with its appearance fields replaced by the beast mod's ("beast" look), or kept ("jkj" look). One ESL-flagged
-plugin per look and JKJ setup (2 x 6 variants, same file name, picked by the FOMOD), plus optional add-ons for supported
-mods. No assets are shipped: the FaceGen comes from the installed mods, and the chosen look's mods must win file
+main plugin per look and JKJ setup (2 x 6 variants, same file name, picked by the FOMOD) holds the 13 vanilla Khajiit;
+the 27 Interesting NPCs Khajiit and other supported mods are optional add-on plugins. No assets are shipped: the FaceGen comes from the installed mods, and the chosen look's mods must win file
 conflicts.
 Usage: python3 build.py            (serializes inputs/, prints masters and records, writes no plugin)
        python3 build.py --write    (also writes the plugins to dist/ and packages the FOMOD zip)
@@ -54,6 +54,7 @@ MAJHAD = "01B1D5"
 # masters). A master not listed here stops the build.
 ORDER = ["Skyrim.esm", "Update.esm", "Dawnguard.esm", "HearthFires.esm", "Dragonborn.esm",
          "Unofficial Skyrim Special Edition Patch.esp", "3DNPC.esp", "AI Overhaul.esp", "BeastHHBB.esp",
+         "BeastHHBB - Ai Overhaul Patch.esp",
          "H2HBooksandTrainers.esp", "Project ja-Kha'jay- Khajiit Diversity.esp", "JKJ - USSEP Patch.esp",
          "JKJ - AI Overhaul Patch.esp", "IBeasts - 3dNpcs.esp", "JKJ - 3DNPC.esp", "JKJ- Ohmes Risaad Restored.esp",
          f"{NAME}.esp"]
@@ -63,8 +64,12 @@ CARAVAN_P = {"ussep": {"JKJ - USSEP Patch.esp"}, "aio": {"JKJ - AI Overhaul Patc
              "both": {"JKJ - USSEP Patch.esp", "JKJ - AI Overhaul Patch.esp"}}
 RISAAD_P = {"ohmes": {"JKJ- Ohmes Risaad Restored.esp"}, "default": set()}
 VARIANTS = {f"{c}-{r}": cm | rm for c, cm in CARAVAN_P.items() for r, rm in RISAAD_P.items()}
-CORE = {"Skyrim.esm", "Unofficial Skyrim Special Edition Patch.esp", "3DNPC.esp", "BeastHHBB.esp",
-        "Project ja-Kha'jay- Khajiit Diversity.esp", "IBeasts - 3dNpcs.esp", "JKJ - 3DNPC.esp"}
+CORE = {"Skyrim.esm", "Unofficial Skyrim Special Edition Patch.esp", "BeastHHBB.esp",
+        "Project ja-Kha'jay- Khajiit Diversity.esp"}
+# Interesting NPCs add-on: the 27 Khajiit both of these edit. One plugin per look; it does not depend on the JKJ setup.
+INPC = "interesting-npcs"
+INPC_NAME = f"{NAME} - Interesting NPCs"
+INPC_P = {"3DNPC.esp", "IBeasts - 3dNpcs.esp", "JKJ - 3DNPC.esp"}
 # Record base: the last of these, among the variant's plugins, that edits the NPC. AI Overhaul after USSEP so "both"
 # keeps AI Overhaul's packages (its records are the USSEP patch's plus packages).
 BASE_ORDER = ["Project ja-Kha'jay- Khajiit Diversity", "JKJ - USSEP Patch", "JKJ - AI Overhaul Patch",
@@ -76,12 +81,24 @@ APPEARANCE = {"Race", "HeadParts", "HairColor", "HeadTexture", "TextureLighting"
 # Look (FOMOD step 1): the fields taken from the beast mod for every NPC. "jkj" keeps the JKJ look; its records still
 # carry EXTRA and, mastering both sides, fix the plugin order so the JKJ record wins.
 LOOKS = {"beast": APPEARANCE, "jkj": set()}
-DESC = {"beast": "iBeasts (27 Interesting NPCs Khajiit) and BeastHHBB (13 Khajiit) win appearance over Project ja-Kha'jay. "
-                 "Requires iBeasts and BeastHHBB to win loose file conflicts over Project ja-Kha'jay.",
-        "jkj": "Project ja-Kha'jay wins appearance over iBeasts and BeastHHBB for the 40 Khajiit they share. "
-               "Requires Project ja-Kha'jay to win loose file conflicts over iBeasts and BeastHHBB."}
+DESC = {"beast": "BeastHHBB wins appearance over Project ja-Kha'jay for 13 vanilla Khajiit. "
+                 "Requires BeastHHBB to win loose file conflicts over Project ja-Kha'jay.",
+        "jkj": "Project ja-Kha'jay wins appearance over BeastHHBB for 13 vanilla Khajiit. "
+               "Requires Project ja-Kha'jay to win loose file conflicts over BeastHHBB."}
+INPC_DESC = {"beast": "iBeasts wins appearance over the Project ja-Kha'jay Addon for 27 Interesting NPCs Khajiit. "
+                      "Requires iBeasts to win loose file conflicts over the Addon.",
+             "jkj": "The Project ja-Kha'jay Addon wins appearance over iBeasts for 27 Interesting NPCs Khajiit. "
+                    "Requires the Addon to win loose file conflicts over iBeasts."}
 # extra fields taken from the beast mod for single NPCs, in both looks
-EXTRA = {"01B1D2": {"Perks", "Configuration"}}  # Kharjo: BeastHHBB's 11 perks, CalcMaxLevel 160, DoesntAffectStealthMeter
+EXTRA = {"01B1D2": {"Perks", "Configuration"},  # Kharjo: BeastHHBB's 11 perks, CalcMaxLevel 160, DoesntAffectStealthMeter
+         "01C195": {"ActorEffect", "Perks", "Configuration"}}  # J'zargo: 10 perks, 6 more spells, CalcMaxLevel 120, same flag
+# BeastHHBB AI Overhaul add-on, "jkj" look only: that plugin gives Mazaka and J'zargo the BeastHHBB look and can sort after
+# the main plugin. This one masters both, so its two records win: that plugin's records with the JKJ look. They are built
+# from JKJ - AI Overhaul Patch plus EXTRA, which is the same data, so one add-on fits every JKJ setup.
+AIO = "beasthhbb-ai-overhaul"
+AIO_NAME = f"{NAME} - BeastHHBB AI Overhaul"
+AIO_NPCS = ["013298", "01C195"]
+AIO_DESC = "Project ja-Kha'jay look for Mazaka and J'zargo on top of BeastHHBB - Ai Overhaul Patch.esp."
 # Optional add-ons for supported mods: one small plugin each, mastering the main patch and the supported mod, that
 # copies the supported mod's fields onto NPCs the main patch overrides. Installed by the FOMOD only if that mod is active.
 ADDONS = {"hand-to-hand": dict(plugin="H2HBooksandTrainers", fields={"Class", "Factions", "Items"}, npcs=[MAJHAD],
@@ -158,7 +175,7 @@ def write_plugin(name, recs, masters, desc, out_y, esp, rt):
     (out_y / "RecordData.yaml").write_text(
         "SpriggitSource:\n  PackageName: Spriggit.Yaml.Skyrim\n  Version: 0.41.0\n"
         f"ModKey: {name}.esp\nGameRelease: SkyrimSE\nModHeader:\n  Flags:\n  - Small\n"
-        "  Stats:\n    Version: 1.7\n    NextFormID: 2048\n  Author: skyrim-workspace\n"
+        "  Stats:\n    Version: 1.7\n    NextFormID: 2048\n  Author: kxgcayh\n"
         f"  Description: {desc}\n  MasterReferences:\n{mrefs}  INTV: 1\n")
     esp.parent.mkdir(parents=True, exist_ok=True)
     run(["dotnet", str(DLL_PATH), "deserialize", "-i", str(out_y), "-o", str(esp)])
@@ -173,31 +190,58 @@ def write_plugin(name, recs, masters, desc, out_y, esp, rt):
     assert "- Small" in hdr and re.findall(r"Master: (.+)", hdr) == masters, f"{esp.name}: header round trip failed"
 
 
+def merged(donors, plugins, take):  # patch records (YAML file name -> text) and the names identical to their JKJ base
+    recs, same = {}, set()
+    for d in donors:
+        fk = re.search(r"^FormKey: (.+)$", d.read_text(), re.M).group(1)
+        base = pick(base_for(fk, plugins), [fk[:6]])[0]
+        recs[base.name] = merge(base, d, take)
+        if recs[base.name] == base.read_text():
+            same.add(base.name)
+    return recs, same
+
+
 def build(write):
-    donors = ibeasts_records() + pick("BeastHHBB", CARAVAN + ["01B1DB", "013298", "01C195"])
-    fk = {d: re.search(r"^FormKey: (.+)$", d.read_text(), re.M).group(1) for d in donors}
+    vanilla, inpc = pick("BeastHHBB", CARAVAN + ["01B1DB", "013298", "01C195"]), ibeasts_records()
     dist = HERE / "dist" / TITLE
     if write:
         shutil.rmtree(dist, ignore_errors=True)
     for look, take in LOOKS.items():
         print(f"== {NAME}.esp, look {look} (ESL flag, 0 new records)")
-        built, same = {}, set()
+        built = {}
         for v, extra in VARIANTS.items():
-            recs = {}
-            for d in donors:
-                base = pick(base_for(fk[d], CORE | extra), [fk[d][:6]])[0]
-                recs[base.name] = merge(base, d, take)
-                if recs[base.name] == base.read_text():
-                    same.add(base.name)
-            assert len(recs) == 40, f"expected 40 records, got {len(recs)}: inputs changed"
+            recs, same = merged(vanilla, CORE | extra, take)
+            assert len(recs) == 13, f"expected 13 records, got {len(recs)}: inputs changed"
             masters = masters_for(recs, CORE | extra)
+            assert not INPC_P & set(masters), f"{look}/{v}: the main plugin must not need Interesting NPCs"
             built[v] = recs
             print(f"masters [{look}/{v}]: " + ", ".join(masters))
             if write:
                 write_plugin(NAME, recs, masters, DESC[look], Y / "out" / look / v, dist / look / v / f"{NAME}.esp",
                              Y / "roundtrip" / look / v)
                 print(f"OK [{look}/{v}]: round-trips to the same {len(recs)} records, {len(masters)} masters")
-        print(f"records: 40 (27 iBeasts + 13 BeastHHBB), {len(same)} identical to the JKJ record (kept: they fix the order)")
+        print(f"records: 13, {len(same)} identical to the JKJ record (kept: they fix the order)")
+
+        recs, same = merged(inpc, INPC_P, take)
+        assert len(recs) == 27, f"expected 27 records, got {len(recs)}: inputs changed"
+        masters = masters_for(recs, INPC_P)
+        out = f"{look}/{INPC}"
+        print(f"\n== {INPC_NAME}.esp (optional, folder {out}): {len(recs)} records, {len(same)} identical to the JKJ "
+              "record, masters: " + ", ".join(masters))
+        if write:
+            write_plugin(INPC_NAME, recs, masters, INPC_DESC[look], Y / "out" / out, dist / out / f"{INPC_NAME}.esp",
+                         Y / "roundtrip" / out)
+            print(f"OK [{out}]: round-trips to the same {len(recs)} records, {len(masters)} masters")
+
+        if look == "jkj":
+            recs, _ = merged(pick("BeastHHBB", AIO_NPCS), CORE | VARIANTS["aio-default"], take)
+            masters = masters_for(recs, {f"{NAME}.esp", "BeastHHBB - Ai Overhaul Patch.esp"})
+            out = f"{look}/{AIO}"
+            print(f"\n== {AIO_NAME}.esp (optional, folder {out}): {len(recs)} records, masters: " + ", ".join(masters))
+            if write:
+                write_plugin(AIO_NAME, recs, masters, AIO_DESC, Y / "out" / out, dist / out / f"{AIO_NAME}.esp",
+                             Y / "roundtrip" / out)
+                print(f"OK [{out}]: round-trips to the same {len(recs)} records, {len(masters)} masters")
 
         for folder, a in ADDONS.items():
             recs = {}
@@ -229,7 +273,7 @@ def package():  # FOMOD zip: fomod/ + one folder per look x (variant and add-on)
     for x in ("info.xml", "ModuleConfig.xml"):
         minidom.parse(str(src / x))
     sources = set(re.findall(r'source="([^"]+)"', (src / "ModuleConfig.xml").read_text()))
-    want = {f"{look}/{x}" for look in LOOKS for x in [*VARIANTS, *ADDONS]}
+    want = {f"{look}/{x}" for look in LOOKS for x in [*VARIANTS, INPC, *ADDONS]} | {f"jkj/{AIO}"}
     assert sources == want, f"ModuleConfig sources {sorted(sources)} != built folders"
     out = HERE / "dist" / f"{TITLE}.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:

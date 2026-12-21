@@ -3,15 +3,15 @@
   <installSteps order="Explicit">
     <installStep name="Whose look">
       <optionalFileGroups order="Explicit">
-        <group name="Which mod gives the 40 shared Khajiit their look" type="SelectExactlyOne">
+        <group name="Which mod gives the shared Khajiit their look" type="SelectExactlyOne">
           <plugins order="Explicit">
             <plugin name="BeastHHBB and iBeasts">
-              <description>The 40 Khajiit both sides edit get the BeastHHBB / iBeasts look; Project ja-Kha'jay keeps their factions, AI packages, items and fixes. Requires both: iBeasts - Interesting Npcs replacer overwrites Project ja-Kha'jay - Interesting NPCs Khajiit Addon, and BeastHHBB overwrites Project ja-Kha'jay - Khajiit NPC Diversity Overhaul (MO2: lower in the left pane; Vortex: load after). The installer cannot detect file priority.</description>
+              <description>The Khajiit both sides edit get the BeastHHBB look (13 vanilla NPCs) and, with Interesting NPCs, the iBeasts look (27 more); Project ja-Kha'jay keeps their factions, AI packages, items and fixes. Requires BeastHHBB to overwrite Project ja-Kha'jay - Khajiit NPC Diversity Overhaul and, only if you use Interesting NPCs, iBeasts - Interesting Npcs replacer to overwrite Project ja-Kha'jay - Interesting NPCs Khajiit Addon (MO2: lower in the left pane; Vortex: load after). The installer cannot detect file priority.</description>
               <conditionFlags><flag name="look">beast</flag></conditionFlags>
               <typeDescriptor><type name="Recommended"/></typeDescriptor>
             </plugin>
             <plugin name="Project ja-Kha'jay">
-              <description>The 40 Khajiit keep the Project ja-Kha'jay look, whatever order LOOT sorts the plugins in; Kharjo also keeps BeastHHBB's perks and level cap. Requires both: Project ja-Kha'jay - Interesting NPCs Khajiit Addon overwrites iBeasts - Interesting Npcs replacer, and Project ja-Kha'jay - Khajiit NPC Diversity Overhaul overwrites BeastHHBB (MO2: lower in the left pane; Vortex: load after). If only one pair is set, those NPCs are headless. The installer cannot detect file priority.</description>
+              <description>The Khajiit both sides edit keep the Project ja-Kha'jay look, whatever order LOOT sorts the plugins in; Kharjo and J'zargo also keep BeastHHBB's follower upgrades (perks, level cap, J'zargo's extra spells). Requires Project ja-Kha'jay - Khajiit NPC Diversity Overhaul to overwrite BeastHHBB and, only if you use Interesting NPCs, Project ja-Kha'jay - Interesting NPCs Khajiit Addon to overwrite iBeasts - Interesting Npcs replacer (MO2: lower in the left pane; Vortex: load after). A pair set the other way leaves its NPCs headless. The installer cannot detect file priority.</description>
               <conditionFlags><flag name="look">jkj</flag></conditionFlags>
               <typeDescriptor><type name="Optional"/></typeDescriptor>
             </plugin>
@@ -166,6 +166,48 @@
         </group>
         <group name="Optional support for other mods" type="SelectAny">
           <plugins order="Explicit">
+            <plugin name="Interesting NPCs (3DNPC)">
+              <description>For Interesting NPCs users with both iBeasts - Interesting Npcs replacer and Project ja-Kha'jay - Interesting NPCs Khajiit Addon. Installs BeastHHBB iBeasts - JKJ Patch - Interesting NPCs.esp: the look picked on the previous page for the 27 Interesting NPCs Khajiit both mods edit. Selected automatically when IBeasts - 3dNpcs.esp and JKJ - 3DNPC.esp are enabled; not available when one of them is not installed, because there is then nothing to patch.</description>
+              <conditionFlags><flag name="interesting-npcs">On</flag></conditionFlags>
+              <typeDescriptor>
+                <dependencyType>
+                  <defaultType name="Optional"/>
+                  <patterns>
+                    <pattern>
+                      <dependencies operator="Or">
+                        <fileDependency file="IBeasts - 3dNpcs.esp" state="Missing"/>
+                        <fileDependency file="JKJ - 3DNPC.esp" state="Missing"/>
+                      </dependencies>
+                      <type name="NotUsable"/>
+                    </pattern>
+                    <pattern>
+                      <dependencies operator="And">
+                        <fileDependency file="IBeasts - 3dNpcs.esp" state="Active"/>
+                        <fileDependency file="JKJ - 3DNPC.esp" state="Active"/>
+                      </dependencies>
+                      <type name="Recommended"/>
+                    </pattern>
+                  </patterns>
+                </dependencyType>
+              </typeDescriptor>
+            </plugin>
+            <plugin name="BeastHHBB - Ai Overhaul Patch (Project ja-Kha'jay look only)">
+              <description>Only does something with the Project ja-Kha'jay look; with the BeastHHBB and iBeasts look nothing is installed for it. Installs BeastHHBB iBeasts - JKJ Patch - BeastHHBB AI Overhaul.esp: BeastHHBB - Ai Overhaul Patch.esp gives Mazaka and J'zargo the BeastHHBB head and can load after this patch; this add-on loads after both and puts the Project ja-Kha'jay look back. Everything else from that plugin is kept. Available only when BeastHHBB - Ai Overhaul Patch.esp is enabled; selected automatically then.</description>
+              <conditionFlags><flag name="beasthhbb-aio">On</flag></conditionFlags>
+              <typeDescriptor>
+                <dependencyType>
+                  <defaultType name="NotUsable"/>
+                  <patterns>
+                    <pattern>
+                      <dependencies operator="And">
+                        <fileDependency file="BeastHHBB - Ai Overhaul Patch.esp" state="Active"/>
+                      </dependencies>
+                      <type name="Recommended"/>
+                    </pattern>
+                  </patterns>
+                </dependencyType>
+              </typeDescriptor>
+            </plugin>
             <plugin name="Hand to Hand - Trainers and Skill Books Addon">
               <description>Installs BeastHHBB iBeasts - JKJ Patch - Hand to Hand.esp: keeps Ma'jhad a Hand to Hand trainer (its trainer class, faction and items), which Project ja-Kha'jay's records would otherwise overwrite. Available only when H2HBooksandTrainers.esp is enabled; selected automatically then.</description>
               <conditionFlags><flag name="hand-to-hand">On</flag></conditionFlags>
@@ -196,6 +238,7 @@
     <pattern><dependencies operator="And"><flagDependency flag="look" value="beast"/><flagDependency flag="setup" value="both-default"/></dependencies><files><folder source="beast/both-default" destination=""/></files></pattern>
     <pattern><dependencies operator="And"><flagDependency flag="look" value="beast"/><flagDependency flag="setup" value="aio-default"/></dependencies><files><folder source="beast/aio-default" destination=""/></files></pattern>
     <pattern><dependencies operator="And"><flagDependency flag="look" value="beast"/><flagDependency flag="setup" value="ussep-default"/></dependencies><files><folder source="beast/ussep-default" destination=""/></files></pattern>
+    <pattern><dependencies operator="And"><flagDependency flag="look" value="beast"/><flagDependency flag="interesting-npcs" value="On"/></dependencies><files><folder source="beast/interesting-npcs" destination=""/></files></pattern>
     <pattern><dependencies operator="And"><flagDependency flag="look" value="beast"/><flagDependency flag="hand-to-hand" value="On"/></dependencies><files><folder source="beast/hand-to-hand" destination=""/></files></pattern>
     <pattern><dependencies operator="And"><flagDependency flag="look" value="jkj"/><flagDependency flag="setup" value="both-ohmes"/></dependencies><files><folder source="jkj/both-ohmes" destination=""/></files></pattern>
     <pattern><dependencies operator="And"><flagDependency flag="look" value="jkj"/><flagDependency flag="setup" value="aio-ohmes"/></dependencies><files><folder source="jkj/aio-ohmes" destination=""/></files></pattern>
@@ -203,6 +246,8 @@
     <pattern><dependencies operator="And"><flagDependency flag="look" value="jkj"/><flagDependency flag="setup" value="both-default"/></dependencies><files><folder source="jkj/both-default" destination=""/></files></pattern>
     <pattern><dependencies operator="And"><flagDependency flag="look" value="jkj"/><flagDependency flag="setup" value="aio-default"/></dependencies><files><folder source="jkj/aio-default" destination=""/></files></pattern>
     <pattern><dependencies operator="And"><flagDependency flag="look" value="jkj"/><flagDependency flag="setup" value="ussep-default"/></dependencies><files><folder source="jkj/ussep-default" destination=""/></files></pattern>
+    <pattern><dependencies operator="And"><flagDependency flag="look" value="jkj"/><flagDependency flag="interesting-npcs" value="On"/></dependencies><files><folder source="jkj/interesting-npcs" destination=""/></files></pattern>
+    <pattern><dependencies operator="And"><flagDependency flag="look" value="jkj"/><flagDependency flag="beasthhbb-aio" value="On"/></dependencies><files><folder source="jkj/beasthhbb-ai-overhaul" destination=""/></files></pattern>
     <pattern><dependencies operator="And"><flagDependency flag="look" value="jkj"/><flagDependency flag="hand-to-hand" value="On"/></dependencies><files><folder source="jkj/hand-to-hand" destination=""/></files></pattern>
     </patterns>
   </conditionalFileInstalls>
